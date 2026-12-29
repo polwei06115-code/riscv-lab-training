@@ -21,10 +21,22 @@
 - 預期 `-O0` 下 `pointer` 會比 `index` 快，且開啟 `-O2` 後整體執行時間會大幅縮短、兩者差距明顯縮小。
 
 ### 實測截圖與輸出（Evidence）
+### 實測截圖與輸出（Evidence）
 
-<img width="358" height="59" alt="image" src="https://github.com/user-attachments/assets/4cee2fd8-6768-4599-84ff-2fd105a0805a" />
+<img width="358" height="59" alt="sum_O0 and sum_O2 output" src="https://github.com/user-attachments/assets/4cee2fd8-6768-4599-84ff-2fd105a0805a" />
+
+```text
+# -O0（無優化）
+index   sum=2475133561  time=247.514 ms
+pointer sum=2475133561  time=219.351 ms
+
+# -O2（開優化）
+index   sum=2475133561  time=45.841 ms
+pointer sum=2475133561  time=40.856 ms
+```
 
 ### 迴圈核心組語片段
+
 `-O0` — `sum_index`（`.L5`～`.L4`，11 行）：
 ```asm
 .L5:
@@ -41,8 +53,9 @@
         cmpq    -32(%rbp), %rax
         jb      .L5
 ```
+
 `-O0` — `sum_ptr`（`.L9`～`.L8`，9 行）：
-```
+```asm
 .L9:
         movq    -16(%rbp), %rax
         leaq    4(%rax), %rdx
@@ -55,8 +68,9 @@
         cmpq    -24(%rbp), %rax
         jb      .L9
 ```
+
 `-O2` — `sum_index`（`.L3`，5 行）：
-```
+```asm
 .L3:
         movslq  (%rdi), %rdx
         addq    $4, %rdi
@@ -64,8 +78,9 @@
         cmpq    %rcx, %rdi
         jne     .L3
 ```
+
 `-O2` — `sum_ptr`（`.L8`，5 行）：
-```
+```asm
 .L8:
         addq    $4, %rdi
         movslq  -4(%rdi), %rdx
@@ -73,6 +88,7 @@
         cmpq    %rdi, %rcx
         ja      .L8
 ```
+
 ### 觀察與學習心得（Reflection）
 - **正確性與防溢位**：4 組 `sum` 均為 `2475133561`（超過 32-bit `int` 上限 `2,147,483,647`，使用 `long long` 避免溢位），且與亂數期望值約 `2.475 × 10^9` 吻合，確認迴圈沒有被 `-O2` 刪除。
 - **編譯器優化威力最大**：從 `-O0` 改為 `-O2` 後，`index` 由 `247.514 ms` 降至 `45.841 ms`（加速約 **5.40 倍**），`pointer` 由 `219.351 ms` 降至 `40.856 ms`（加速約 **5.37 倍**）。原因在於 `-O0` 每圈都讀寫堆疊記憶體，而 `-O2` 把變數留在暫存器，並將讀取與符號擴展合併為 `movslq`。
