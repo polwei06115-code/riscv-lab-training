@@ -21,7 +21,6 @@
 - 預期 `-O0` 下 `pointer` 會比 `index` 快，且開啟 `-O2` 後整體執行時間會大幅縮短、兩者差距明顯縮小。
 
 ### 實測截圖與輸出（Evidence）
-### 實測截圖與輸出（Evidence）
 
 <img width="358" height="59" alt="sum_O0 and sum_O2 output" src="https://github.com/user-attachments/assets/4cee2fd8-6768-4599-84ff-2fd105a0805a" />
 
