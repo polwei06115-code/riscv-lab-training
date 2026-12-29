@@ -8,3 +8,10 @@
 
 ### 預測結果（Prediction）
 - 預期透過 ed25519 SSH 金鑰成功驗證 GitHub，並順利完成兩次 Commit / Push 與 git diff 檢視。
+
+### 實測截圖與輸出（Evidence）
+- （此處待補 ssh -T 與 git log --oneline 截圖）
+
+### 觀察與學習心得（Reflection）
+- 因與組員共用 pccuee2 的 sixseven 帳號，改用 ~/.ssh/id_ed25519_me 並透過 ~/.ssh/config 設定別名 github-me 區隔金鑰，避免覆蓋組員設定。
+- 透過 git diff 確認第二次修改僅新增本段內容，再提交並推送至遠端倉庫。
