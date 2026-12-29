@@ -22,8 +22,6 @@
 
 ### 實測截圖與輸出（Evidence）
 
-- **-O0（無優化）**：`sum_index` 迴圈共 11 行，`sum_ptr` 共 9 行。兩者每圈都讀寫堆疊記憶體，並以 `movl` + `cltq` 做 32 轉 64 位元符號擴展；指標版少 2 行是因為迴圈前已先算好 `end`，不用每圈重算 `arr + i * 4`。
-- **-O2（開優化）**：GCC 將兩個函式都優化為 **5 行** 暫存器迴圈，迴圈前一次算好 `end`（`%rcx`），並將讀取與擴展合併為 `movslq`。`sum_index` 被自動改寫成指標遞增巡訪，破除「指標寫法一定比陣列索引快」的迷思。
 <img width="358" height="59" alt="image" src="https://github.com/user-attachments/assets/4cee2fd8-6768-4599-84ff-2fd105a0805a" />
 
 ### 迴圈核心組語片段
